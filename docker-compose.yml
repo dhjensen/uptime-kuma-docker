@@ -1,0 +1,33 @@
+name: Uptime Kuma
+
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:${UK_VERSION}
+    container_name: uk
+    volumes:
+      - uptime-kuma-data:/app/data
+    environment:
+      - TZ=${UK_TZ}
+    ports:
+      - '127.0.0.1:3001:3001'
+    networks:
+      - backend
+    restart: always
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:3001" ]
+      interval: 30s
+      retries: 3
+      start_period: 10s
+      timeout: 5s
+    labels:
+      - wud.tag.include=^\d+\.\d+\.\d+$$
+      - traefik.enable=true
+
+networks:
+  backend:
+    driver: bridge
+    external: true
+    name: backend
+
+volumes:
+  uptime-kuma-data:
